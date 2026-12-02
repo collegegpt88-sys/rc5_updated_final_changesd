@@ -64,24 +64,15 @@ app.use(mongoSanitize());
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHeaders: true, legacyHeaders: false }));
 
 // ── MongoDB ──────────────────────────────────
-const MONGO_URI = process.env.MONGO_URI || '';
-let usingMongo = false;
-
 if (MONGO_URI && MONGO_URI !== 'your_mongodb_atlas_uri_here') {
-  const connectDB = require('./config/db');
-  const { seedBookingCounter } = require('./models/Counter');
-  connectDB().then(async () => {
-    usingMongo = true;
-    await seedBookingCounter();
-  });
 
   // MongoDB routes
   app.use('/api/appointments', require('./routes/bookings'));
   app.use('/api/consultations', require('./routes/consultations'));
-  app.use('/api/admin',        require('./routes/admin'));
-  app.use('/webhook',          require('./routes/webhook'));
+  app.use('/api/admin', require('./routes/admin'));
+  app.use('/webhook', require('./routes/webhook'));
 
-  console.log('Running with MongoDB');
+}
 } else {
   // ── Fallback: JSON file routes (existing server logic) ──
   console.log('MONGO_URI not set — running with JSON file database');
@@ -181,4 +172,27 @@ function startServer() {
   });
 }
 
-startServer();
+async function initializeServer() {
+  try {
+    if (MONGO_URI && MONGO_URI !== 'your_mongodb_atlas_uri_here') {
+
+      const connectDB = require('./config/db');
+      const { seedBookingCounter } = require('./models/Counter');
+
+      await connectDB();
+      await seedBookingCounter();
+
+      usingMongo = true;
+
+      console.log('Running with MongoDB');
+    }
+
+    startServer();
+
+  } catch (err) {
+    console.error('Backend startup failed:', err.message);
+    process.exit(1);
+  }
+}
+
+initializeServer();
