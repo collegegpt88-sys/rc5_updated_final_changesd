@@ -63,6 +63,9 @@ app.use(mongoSanitize());
 // Rate limiter — 100 requests per 15 min per IP
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHeaders: true, legacyHeaders: false }));
 
+
+const MONGO_URI = process.env.MONGO_URI || '';
+let usingMongo = false;
 // ── MongoDB ──────────────────────────────────
 if (MONGO_URI && MONGO_URI !== 'your_mongodb_atlas_uri_here') {
 
