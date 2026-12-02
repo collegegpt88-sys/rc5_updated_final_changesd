@@ -73,7 +73,7 @@ if (MONGO_URI && MONGO_URI !== 'your_mongodb_atlas_uri_here') {
   app.use('/webhook', require('./routes/webhook'));
 
 }
-} else {
+ else {
   // ── Fallback: JSON file routes (existing server logic) ──
   console.log('MONGO_URI not set — running with JSON file database');
   require('./legacy')(app);
